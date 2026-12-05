@@ -51,7 +51,8 @@ def build_index(pages, embeddings):
     if not chunks:
         raise ValueError("No text chunks to index")
     return Chroma.from_documents(
-        chunks, embeddings, collection_name=f"rag_{uuid4().hex}",
+        #hunks, embeddings, collection_name=f"rag_{uuid4().hex}",
+        chunks, embeddings, collection_name="rag_22"
     )
 
 
@@ -117,6 +118,12 @@ if __name__ == "__main__":
         
     elapsed_time = end - start
     print(f"Elapsed time - building index: {elapsed_time:.6f} seconds")
+
+    # List all collections
+    collections = client.list_collections()
+
+    # Print collection names
+    print([c.name for c in collections])
 
 #    try:
 #        print(json.dumps(answer_question("What is the vacation carryover policy?", store, model),

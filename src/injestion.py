@@ -1,3 +1,4 @@
+#!'/mnt/c/Users/ktam/Documents/Algonquin-AI/2026\ -\ Fall/Artificial Intelligence Project 1/Project/injest/.venv_injest/bin/python'
 #https://www.rodrigo-arenas.com/en/blogs/introduction-to-rag-with-langchain/
 from pathlib import Path
 from uuid import uuid4
@@ -11,10 +12,19 @@ from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
-
+from pathlib import Path
+import ollama
 
 def load_pages(folder):
+
     folder = Path(folder)
+    if folder.is_dir():
+        print("Directory exists")
+    else:
+        print(folder)
+        print("Directory does not exist")
+
+
     files = sorted(folder.rglob("*.pdf"))
     if not files:
         raise ValueError("No PDF files found in the document folder")
@@ -78,10 +88,13 @@ def answer_question(question, store, model):
 
 
 if __name__ == "__main__":
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise ValueError("Set OPENAI_API_KEY before running the example")
+#    if not os.environ.get("OPENAI_API_KEY"):
+#        raise ValueError("Set OPENAI_API_KEY before running the example")
+    # Point to the Docker container running on localhost
+    client = ollama.Client(host='http://localhost:11434')
+
     pages = load_pages("docs")
-    embeddings = OllamaEmbeddings(model="embeddinggemma-2", request_timeout=30)
+    embeddings = OllamaEmbeddings(model="embeddinggemma-2")
     model = ChatOllama(model="gemma3:1b", temperature=0, timeout=30, max_retries=2)
     store = build_index(pages, embeddings)
     try:

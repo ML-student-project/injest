@@ -1,20 +1,28 @@
 
 import ollama
 
-from docling.document_converter import DocumentConverter
+from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.chunking import HybridChunker
 
 from qdrant_client import QdrantClient, models
 from fastembed import SparseTextEmbedding
+from docling.datamodel.pipeline_options import PdfPipelineOptions
+
+from docling.datamodel.base_models import InputFormat
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from transformers import AutoTokenizer
 
 from uuid import uuid4
-
+import time
 
 # ============================================
 # CONFIGURATION
 # ============================================
+opts = PdfPipelineOptions()
+opts.do_ocr = False  # skip OCR entirely
 
-PDF_FILE = "large_document.pdf"
+PDF_FILE = "1756-um543_-en-p.pdf"
+#PDF_FILE = "x.pdf"
 
 COLLECTION_NAME = "doc_collection"
 
@@ -82,8 +90,12 @@ else:
 # ============================================
 
 print("Reading PDF...")
-
-converter = DocumentConverter()
+start_time = time.perf_counter()
+converter = DocumentConverter(    
+    format_options={
+        InputFormat.PDF: PdfFormatOption(pipeline_options=opts)
+    }
+)
 
 result = converter.convert(PDF_FILE)
 
@@ -98,7 +110,15 @@ print("PDF conversion completed.")
 
 print("Creating document chunks...")
 
-chunker = HybridChunker()
+# 1. Load the tokenizer and override its 512 limit to match EmbeddingGemma's 2048 context window
+hf_tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
+hf_tokenizer.model_max_length = 2048 
+
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=hf_tokenizer,
+    max_tokens=1024,  # Adjust chunk size to your preference (up to 2048)
+)
+chunker = HybridChunker(tokenizer=tokenizer)
 
 chunks = list(chunker.chunk(doc))
 
@@ -197,6 +217,7 @@ def process_batch(batch, start_index):
 
 print("Generating embeddings and uploading...")
 
+
 total_inserted = 0
 
 for start in range(0, len(chunks), BATCH_SIZE):
@@ -218,6 +239,9 @@ for start in range(0, len(chunks), BATCH_SIZE):
 print("--------------------------------")
 
 print("Finished!")
+ 
+elapsed_time = time.perf_counter()  - start_time
+print(f"Elapsed time : {elapsed_time/60:.6f} minutes")
 
 print("Total inserted:", total_inserted)
 

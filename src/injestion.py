@@ -52,7 +52,7 @@ def build_index(pages, embeddings):
         raise ValueError("No text chunks to index")
     return Chroma.from_documents(
         #hunks, embeddings, collection_name=f"rag_{uuid4().hex}",
-        chunks, embeddings, collection_name="rag_22"
+        chunks, embeddings, collection_name="doc_dense", client=client
     )
 
 
@@ -95,7 +95,7 @@ if __name__ == "__main__":
 #    if not os.environ.get("OPENAI_API_KEY"):
 #        raise ValueError("Set OPENAI_API_KEY before running the example")
     # Point to the Docker container running on localhost
-    client = ollama.Client(host='http://localhost:11434')
+    ollama_client = ollama.Client(host='http://localhost:11434')
 
     start = time.perf_counter()
     pages = load_pages("docs")

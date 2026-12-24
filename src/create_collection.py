@@ -1,27 +1,30 @@
-import chromadb
 
-# Connect to a running ChromaDB server
-client = chromadb.HttpClient(
-    host="localhost", 
-    port=8080
-)
+from qdrant_client import QdrantClient, models
+
+client = QdrantClient(url="http://localhost:6333")
 
 # List all collections
-collections = client.list_collections()
+collections = client.get_collections()
 
 # Delete collections
-for c in collections:
-    if c.name in [ "doc_dense"]:
+for c in collections.collections:
+    if c.name in [ "doc_collection"]:
         print(f"Deleting collection: {c.name}")
-        client.delete_collection(name=c.name)
+        client.delete_collection(collection_name=c.name)
 
 
 
 
 # Create collections
 
-for c_name in [ "doc_dense"]:
-    print(f"Creating collection: {c_name}")
-    collection = client.get_or_create_collection(name=c_name)
-
+client.create_collection(
+    collection_name="doc_collection",
+    vectors_config={
+        "dense": models.VectorParams(size=768, distance=models.Distance.COSINE),
+    },
+    sparse_vectors_config={
+        "text-sparse": models.SparseVectorParams(),
+    },
+)
+print(f"Created collection: doc_collection")
 

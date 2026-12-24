@@ -2,12 +2,12 @@ from docling.document_converter import DocumentConverter
 
 converter = DocumentConverter()
 
-result = converter.convert("large_document.pdf")
+result = converter.convert("1756-um543_-en-p.pdf")
 
-markdown = result.document.export_to_markdown()
+markdown = result.document.export_to_markdown(
+    page_break_placeholder="\n<!-- PAGE BREAK -->\n"
+)
 
-#with open("output.md", "w", encoding="utf-8") as f:
-#    f.write(markdown)
+pages = markdown.split("<!-- PAGE BREAK -->")
 
-with open("xxx_page17.md", "w", encoding="utf-8") as f:
-    f.write(pages[16])
+print(pages[16])  # Page 17

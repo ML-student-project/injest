@@ -17,7 +17,7 @@ from langchain_core.documents import Document
 from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
-from pypdf import PdfReader
+from pypdf import PdfReader, apply_configuration
 from pathlib import Path
 import ollama
 import time
@@ -39,7 +39,9 @@ def load_pages(folder):
         raise ValueError("No PDF files found in the document folder")
     pages = []
     for file in files:
-        reader = PdfReader(file)
+        with apply_configuration(stream_parsing_work_maximum_count=100_000_000_000_000):  # Incr so that we don't get max token error.
+            reader = PdfReader(file)
+
         for number, page in enumerate(reader.pages, start=1):
             text = page.extract_text() or ""
             if text.strip():

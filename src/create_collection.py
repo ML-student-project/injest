@@ -7,18 +7,21 @@ client = chromadb.HttpClient(
 )
 
 # List all collections
-
-
-# Option 1: Persistent storage (Recommended for production)
-
-collection = client.get_or_create_collection(name="my_collection")
-
-# Option 2: In-memory (Data lost on restart)
-# client = chromadb.EphemeralClient()
-# collection = client.get_or_create_collection(name="my_collection")
-
 collections = client.list_collections()
 
-# Print collection names
-print([c.name for c in collections])
+# Delete collections
+for c in collections:
+    if c.name in ["doc_sparse", "doc_dense"]:
+        print(f"Deleting collection: {c.name}")
+        client.delete_collection(name=c.name)
+
+
+
+
+# Create collections
+
+for c_name in ["doc_sparse", "doc_dense"]:
+    print(f"Creating collection: {c_name}")
+    collection = client.get_or_create_collection(name=c_name)
+
 

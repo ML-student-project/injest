@@ -20,6 +20,8 @@ import time
 # ============================================
 opts = PdfPipelineOptions()
 opts.do_ocr = False  # skip OCR entirely
+opts.generate_page_images = False
+opts.generate_picture_images = False
 
 PDF_FILE = "1756-um543_-en-p.pdf"
 #PDF_FILE = "x.pdf"
@@ -113,10 +115,11 @@ print("Creating document chunks...")
 # 1. Load the tokenizer and override its 512 limit to match EmbeddingGemma's 2048 context window
 hf_tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
 hf_tokenizer.model_max_length = 2048 
+hf_tokenizer.model_max_length = 8000 
 
 tokenizer = HuggingFaceTokenizer(
     tokenizer=hf_tokenizer,
-    max_tokens=1024,  # Adjust chunk size to your preference (up to 2048)
+    max_tokens=400,  # Adjust chunk size to your preference (up to 2048)
 )
 chunker = HybridChunker(tokenizer=tokenizer)
 
@@ -218,23 +221,23 @@ def process_batch(batch, start_index):
 print("Generating embeddings and uploading...")
 
 
-total_inserted = 0
+# total_inserted = 0
 
-for start in range(0, len(chunks), BATCH_SIZE):
+# for start in range(0, len(chunks), BATCH_SIZE):
 
-    batch = chunks[start:start + BATCH_SIZE]
+#     batch = chunks[start:start + BATCH_SIZE]
 
-    inserted = process_batch(
-        batch,
-        start
-    )
+#     inserted = process_batch(
+#         batch,
+#         start
+#     )
 
-    total_inserted += inserted
+#     total_inserted += inserted
 
-    print(
-        f"Processed {min(start + BATCH_SIZE, len(chunks))}"
-        f"/{len(chunks)} chunks"
-    )
+#     print(
+#         f"Processed {min(start + BATCH_SIZE, len(chunks))}"
+#         f"/{len(chunks)} chunks"
+#     )
 
 print("--------------------------------")
 

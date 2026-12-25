@@ -1,39 +1,36 @@
+import requests
 from qdrant_client import QdrantClient
-import json
 
-client = QdrantClient(
-    url="http://localhost:6333"
+QDRANT_URL = "http://localhost:6333"
+
+COLLECTION = "doc_collection"
+
+
+#-- Drop collection
+client = QdrantClient(url=QDRANT_URL)
+try:
+        client.delete_collection(collection_name=COLLECTION)
+        print(f"Deleting collection: {COLLECTION}")
+finally:
+        pass
+
+
+SNAPSHOT_PATH = (
+    "/qdrant/snapshots/doc_collection/"
+    "doc_collection-6449334855260605-2026-12-25-00-13-04-1.snapshot"
 )
 
-collection_name = "doc_collection"
+url = f"{QDRANT_URL}/collections/{COLLECTION}/snapshots/recover"
 
-# Retrieve all points
-points, next_page = client.scroll(
-    collection_name=collection_name,
-    limit=100,
-    with_payload=True,
-    with_vectors=True
+resp = requests.put(
+    url,
+    json={
+        "location": f"file://{SNAPSHOT_PATH}"
+    },
+    timeout=300
 )
 
-all_points = list(points)
+print("HTTP Status:", resp.status_code)
+print("Response:", resp.text)
 
-# Retrieve remaining pages
-while next_page is not None:
-    points, next_page = client.scroll(
-        collection_name=collection_name,
-        limit=100,
-        offset=next_page,
-        with_payload=True,
-        with_vectors=True
-    )
-    all_points.extend(points)
-
-# Export to JSON
-with open("qdrant_export.json", "w", encoding="utf-8") as f:
-    json.dump(
-        [point.model_dump(mode="json") for point in all_points],
-        f,
-        indent=4
-    )
-
-print(f"Exported {len(all_points)} points")
+resp.raise_for_status()

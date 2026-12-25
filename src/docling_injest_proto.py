@@ -37,6 +37,7 @@ BATCH_SIZE = 32
 QDRANT_URL = "http://localhost:6333"
 
 
+
 # ============================================
 # INITIALIZE CLIENTS
 # ============================================
@@ -221,23 +222,23 @@ def process_batch(batch, start_index):
 print("Generating embeddings and uploading...")
 
 
-# total_inserted = 0
+total_inserted = 0
 
-# for start in range(0, len(chunks), BATCH_SIZE):
+for start in range(0, len(chunks), BATCH_SIZE):
 
-#     batch = chunks[start:start + BATCH_SIZE]
+    batch = chunks[start:start + BATCH_SIZE]
 
-#     inserted = process_batch(
-#         batch,
-#         start
-#     )
+    inserted = process_batch(
+        batch,
+        start
+    )
 
-#     total_inserted += inserted
+    total_inserted += inserted
 
-#     print(
-#         f"Processed {min(start + BATCH_SIZE, len(chunks))}"
-#         f"/{len(chunks)} chunks"
-#     )
+    print(
+        f"Processed {min(start + BATCH_SIZE, len(chunks))}"
+        f"/{len(chunks)} chunks"
+    )
 
 print("--------------------------------")
 

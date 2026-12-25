@@ -126,6 +126,51 @@ chunker = HybridChunker(tokenizer=tokenizer)
 
 chunks = list(chunker.chunk(doc))
 
+# ============================================
+# EXTRACT PAGE AND SECTION METADATA
+# ============================================
+
+def extract_chunk_metadata(chunk):
+
+    # ----------------------------------------
+    # Extract section headings
+    # ----------------------------------------
+
+    headings = []
+
+    if chunk.meta.headings:
+        headings = chunk.meta.headings
+
+    section = " > ".join(headings) if headings else "Unknown"
+
+    # ----------------------------------------
+    # Extract page numbers
+    # ----------------------------------------
+
+    page_numbers = []
+
+    for item in chunk.meta.doc_items:
+
+        if hasattr(item, "prov") and item.prov:
+
+            for prov in item.prov:
+
+                if hasattr(prov, "page_no"):
+
+                    page_numbers.append(prov.page_no)
+
+    # Remove duplicate page numbers
+    page_numbers = sorted(set(page_numbers))
+
+    # Use the first page as the primary page
+    page_number = page_numbers[0] if page_numbers else None
+
+    return {
+        "page_number": page_number,
+        "page_numbers": page_numbers,
+        "section": section
+    }
+
 print("Total chunks:", len(chunks))
 
 
@@ -135,14 +180,19 @@ print("Total chunks:", len(chunks))
 
 def process_batch(batch, start_index):
 
-    texts = [
-        chunk.text
+    valid_chunks = [
+        chunk
         for chunk in batch
         if chunk.text and chunk.text.strip()
     ]
 
-    if not texts:
+    if not valid_chunks:
         return 0
+
+    texts = [
+        chunk.text
+        for chunk in valid_chunks
+    ]
 
     # ----------------------------------------
     # Generate DENSE embeddings using Ollama
@@ -169,9 +219,14 @@ def process_batch(batch, start_index):
 
     points = []
 
-    for i, text in enumerate(texts):
+    for i, chunk in enumerate(valid_chunks):
 
-        # Convert FastEmbed sparse result
+        text = chunk.text
+
+        # Extract page and section metadata
+        metadata = extract_chunk_metadata(chunk)
+
+        # Convert sparse vector
         sparse_vector = models.SparseVector(
             indices=sparse_vectors[i].indices.tolist(),
             values=sparse_vectors[i].values.tolist()
@@ -183,20 +238,28 @@ def process_batch(batch, start_index):
 
             vector={
 
-                # Dense semantic embedding
                 "dense": dense_vectors[i],
 
-                # Sparse BM25 embedding
                 "text-sparse": sparse_vector
             },
 
             payload={
 
+                # Document content
                 "text": text,
 
+                # Document source
                 "source": PDF_FILE,
 
-                "chunk_index": start_index + i
+                # Chunk information
+                "chunk_index": start_index + i,
+
+                # Page information
+                "page_number": metadata["page_number"],
+                "page_numbers": metadata["page_numbers"],
+
+                # Section information
+                "section": metadata["section"]
             }
         )
 

@@ -2,6 +2,8 @@
 .venv*
 snapshots/
 *.snapshots
+*.snapshot
 *.pdf
 *.json
 xxx*.md
+qdrant_backups/

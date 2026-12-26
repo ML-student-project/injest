@@ -26,8 +26,10 @@ opts.generate_picture_images = False
 
 PDF_FILE = "1756-um543_-en-p.pdf"
 #PDF_FILE = "1756-rm018_-en-p.pdf"
-#PDF_FILE = "x.pdf"
 
+#PDF_FILE = "x.pdf"
+PDF_FILE = "1756-um001_-en-p.pdf"
+PDF_FILE = "1756-td001_-en-p.pdf"
 
 COLLECTION_NAME = Path(PDF_FILE).stem 
 #COLLECTION_NAME = "doc_collection"

@@ -14,6 +14,7 @@ from transformers import AutoTokenizer
 
 from uuid import uuid4
 import time
+from pathlib import Path
 
 # ============================================
 # CONFIGURATION
@@ -24,9 +25,12 @@ opts.generate_page_images = False
 opts.generate_picture_images = False
 
 PDF_FILE = "1756-um543_-en-p.pdf"
+#PDF_FILE = "1756-rm018_-en-p.pdf"
 #PDF_FILE = "x.pdf"
 
-COLLECTION_NAME = "doc_collection"
+
+COLLECTION_NAME = Path(PDF_FILE).stem 
+#COLLECTION_NAME = "doc_collection"
 
 OLLAMA_MODEL = "embeddinggemma-2"
 

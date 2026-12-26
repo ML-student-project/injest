@@ -24,15 +24,18 @@ opts.do_ocr = False  # skip OCR entirely
 opts.generate_page_images = False
 opts.generate_picture_images = False
 
-PDF_FILE = "1756-um543_-en-p.pdf"
+#PDF_FILE = "1756-um543_-en-p.pdf"
 #PDF_FILE = "1756-rm018_-en-p.pdf"
 
 #PDF_FILE = "x.pdf"
-PDF_FILE = "1756-um001_-en-p.pdf"
-PDF_FILE = "1756-td001_-en-p.pdf"
+#PDF_FILE = "1756-um001_-en-p.pdf"
+#PDF_FILE = "1756-td001_-en-p.pdf"
 
-COLLECTION_NAME = Path(PDF_FILE).stem 
+DOC_PATH="./data"
+
+#COLLECTION_NAME = Path(PDF_FILE).stem 
 #COLLECTION_NAME = "doc_collection"
+COLLECTION_NAME = None
 
 OLLAMA_MODEL = "embeddinggemma-2"
 
@@ -42,7 +45,7 @@ BATCH_SIZE = 32
 
 QDRANT_URL = "http://localhost:6333"
 
-
+START_TIME = time.perf_counter()
 
 # ============================================
 # INITIALIZE CLIENTS
@@ -64,73 +67,125 @@ sparse_model = SparseTextEmbedding(
 )
 
 
-# ============================================
-# CREATE QDRANT COLLECTION
-# ============================================
+def create_collection(collection_name):
+    # ============================================
+    # CREATE QDRANT COLLECTION
+    # ============================================
 
-if client.collection_exists(COLLECTION_NAME):
-    print("Collection already exists.")
+    if client.collection_exists(collection_name):
+        print("Collection already exists.")
 
-else:
-    client.create_collection(
-        collection_name=COLLECTION_NAME,
+    else:
+        client.create_collection(
+            collection_name=collection_name,
 
-        vectors_config={
-            "dense": models.VectorParams(
-                size=DENSE_SIZE,
-                distance=models.Distance.COSINE
-            )
-        },
-
-        sparse_vectors_config={
-            "text-sparse": models.SparseVectorParams(
-                index=models.SparseIndexParams(
-                    on_disk=False
+            vectors_config={
+                "dense": models.VectorParams(
+                    size=DENSE_SIZE,
+                    distance=models.Distance.COSINE
                 )
-            )
-        }
-    )
+            },
 
-    print("Collection created.")
+            sparse_vectors_config={
+                "text-sparse": models.SparseVectorParams(
+                    index=models.SparseIndexParams(
+                        on_disk=False
+                    )
+                )
+            }
+        )
 
+        print(f"Collection {collection_name} created.")
 
-# ============================================
-# CONVERT PDF USING DOCLING
-# ============================================
-
-print("Reading PDF...")
-start_time = time.perf_counter()
-converter = DocumentConverter(    
-    format_options={
-        InputFormat.PDF: PdfFormatOption(pipeline_options=opts)
-    }
-)
-
-result = converter.convert(PDF_FILE)
-
-doc = result.document
-
-print("PDF conversion completed.")
+def gen_embeddings(chunks):
+    print("Generating embeddings and uploading...")
 
 
-# ============================================
-# CHUNK DOCUMENT
-# ============================================
+    total_inserted = 0
 
-print("Creating document chunks...")
+    for start in range(0, len(chunks), BATCH_SIZE):
 
-# 1. Load the tokenizer and override its 512 limit to match EmbeddingGemma's 2048 context window
-hf_tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
-hf_tokenizer.model_max_length = 2048 
-hf_tokenizer.model_max_length = 8000 
+        batch = chunks[start:start + BATCH_SIZE]
 
-tokenizer = HuggingFaceTokenizer(
-    tokenizer=hf_tokenizer,
-    max_tokens=400,  # Adjust chunk size to your preference (up to 2048)
-)
-chunker = HybridChunker(tokenizer=tokenizer)
+        inserted = process_batch(
+            batch,
+            start
+        )
 
-chunks = list(chunker.chunk(doc))
+        total_inserted += inserted
+
+        print(
+            f"Processed {min(start + BATCH_SIZE, len(chunks))}"
+            f"/{len(chunks)} chunks"
+        )
+
+    print("--------------------------------")
+
+    print("Finished!")
+    
+    elapsed_time = time.perf_counter()  - START_TIME
+    print(f"Elapsed time : {elapsed_time/60:.6f} minutes")
+
+    print("Total inserted:", total_inserted)
+
+    print("Collection:", COLLECTION_NAME)
+
+    print("Qdrant points:", client.count(
+        collection_name=COLLECTION_NAME,
+        exact=True
+    ).count)
+
+def read_and_chunk_pdf(document_path):
+
+    # ============================================
+    # CONVERT PDF USING DOCLING
+    # ============================================
+    for pdf_file in Path(document_path).glob("*.pdf"):
+
+        print(f"Reading {pdf_file}...")
+        global COLLECTION_NAME
+        COLLECTION_NAME = Path(pdf_file).stem
+
+        global PDF_FILE
+        PDF_FILE = pdf_file
+
+ 
+        create_collection(COLLECTION_NAME)
+
+    
+        converter = DocumentConverter(    
+            format_options={
+                InputFormat.PDF: PdfFormatOption(pipeline_options=opts)
+            }
+        )
+
+        result = converter.convert(pdf_file)
+
+        doc = result.document
+
+        print("PDF conversion completed.")
+
+
+        # ============================================
+        # CHUNK DOCUMENT
+        # ============================================
+
+        print("Creating document chunks...")
+
+        # 1. Load the tokenizer and override its 512 limit to match EmbeddingGemma's 2048 context window
+        hf_tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
+        hf_tokenizer.model_max_length = 2048 
+        hf_tokenizer.model_max_length = 8000 
+
+        tokenizer = HuggingFaceTokenizer(
+            tokenizer=hf_tokenizer,
+            max_tokens=400,  # Adjust chunk size to your preference (up to 2048)
+        )
+        chunker = HybridChunker(tokenizer=tokenizer)
+
+        chunks = list(chunker.chunk(doc))
+
+        gen_embeddings(chunks)
 
 # ============================================
 # EXTRACT PAGE AND SECTION METADATA
@@ -177,7 +232,7 @@ def extract_chunk_metadata(chunk):
         "section": section
     }
 
-print("Total chunks:", len(chunks))
+#print("Total chunks:", len(chunks))
 
 
 # ============================================
@@ -288,39 +343,7 @@ def process_batch(batch, start_index):
 # MAIN BATCH LOOP
 # ============================================
 
-print("Generating embeddings and uploading...")
+read_and_chunk_pdf(DOC_PATH)
 
 
-total_inserted = 0
 
-for start in range(0, len(chunks), BATCH_SIZE):
-
-    batch = chunks[start:start + BATCH_SIZE]
-
-    inserted = process_batch(
-        batch,
-        start
-    )
-
-    total_inserted += inserted
-
-    print(
-        f"Processed {min(start + BATCH_SIZE, len(chunks))}"
-        f"/{len(chunks)} chunks"
-    )
-
-print("--------------------------------")
-
-print("Finished!")
- 
-elapsed_time = time.perf_counter()  - start_time
-print(f"Elapsed time : {elapsed_time/60:.6f} minutes")
-
-print("Total inserted:", total_inserted)
-
-print("Collection:", COLLECTION_NAME)
-
-print("Qdrant points:", client.count(
-    collection_name=COLLECTION_NAME,
-    exact=True
-).count)

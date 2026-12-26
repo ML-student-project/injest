@@ -24,17 +24,8 @@ opts.do_ocr = False  # skip OCR entirely
 opts.generate_page_images = False
 opts.generate_picture_images = False
 
-#PDF_FILE = "1756-um543_-en-p.pdf"
-#PDF_FILE = "1756-rm018_-en-p.pdf"
-
-#PDF_FILE = "x.pdf"
-#PDF_FILE = "1756-um001_-en-p.pdf"
-#PDF_FILE = "1756-td001_-en-p.pdf"
-
 DOC_PATH="./data"
 
-#COLLECTION_NAME = Path(PDF_FILE).stem 
-#COLLECTION_NAME = "doc_collection"
 COLLECTION_NAME = None
 
 OLLAMA_MODEL = "embeddinggemma-2"
@@ -175,7 +166,7 @@ def read_and_chunk_pdf(document_path):
         # 1. Load the tokenizer and override its 512 limit to match EmbeddingGemma's 2048 context window
         hf_tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
         hf_tokenizer.model_max_length = 2048 
-        hf_tokenizer.model_max_length = 8000 
+       # hf_tokenizer.model_max_length = 8000 
 
         tokenizer = HuggingFaceTokenizer(
             tokenizer=hf_tokenizer,

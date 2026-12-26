@@ -36,7 +36,7 @@ BATCH_SIZE = 32
 
 QDRANT_URL = "http://localhost:6333"
 
-START_TIME = time.perf_counter()
+
 
 # ============================================
 # INITIALIZE CLIENTS
@@ -114,8 +114,7 @@ def gen_embeddings(chunks):
 
     print("Finished!")
     
-    elapsed_time = time.perf_counter()  - START_TIME
-    print(f"Elapsed time : {elapsed_time/60:.6f} minutes")
+
 
     print("Total inserted:", total_inserted)
 
@@ -333,8 +332,10 @@ def process_batch(batch, start_index):
 # ============================================
 # MAIN BATCH LOOP
 # ============================================
+START_TIME = time.perf_counter()
 
 read_and_chunk_pdf(DOC_PATH)
 
-
+elapsed_time = time.perf_counter()  - START_TIME
+print(f"Elapsed time : {elapsed_time/60:.6f} minutes")
 

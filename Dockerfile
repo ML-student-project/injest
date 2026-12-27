@@ -2,6 +2,8 @@
 # 1. Start from an official, lightweight Python image
 FROM python:3.14.11-slim
 
+# Disable stdout/stderr buffering so logs appear immediately
+ENV PYTHONUNBUFFERED=1
 
 # 2. Set the working folder inside the container
 WORKDIR /app
@@ -20,5 +22,5 @@ COPY . .
 
 # 6. Command that runs when the container starts.
 #    0.0.0.0 makes the app reachable from outside the container.
-#CMD ["streamlit", "run", "app/dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]
-CMD ["python", "qdrant_docling_injest_proto.py"]
+CMD ["python", "./src/qdrant_docling_injest_proto.py"]
+

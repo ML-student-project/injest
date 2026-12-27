@@ -1,6 +1,8 @@
 .git*
 .venv*/
 .env
-*.pdf
+**/*.pdf
 qdrant_backups/
 *.bat
+**/Archive/
+Dockerfile

@@ -15,6 +15,7 @@ from transformers import AutoTokenizer
 from uuid import uuid4
 import time
 from pathlib import Path
+import os
 
 # ============================================
 # CONFIGURATION
@@ -34,7 +35,10 @@ DENSE_SIZE = 768
 
 BATCH_SIZE = 32
 
-QDRANT_URL = "http://localhost:6333"
+QDRANT_URL = os.getenv("QDRANT_URL")
+OLLAMA_URL = os.getenv("OLLAMA_URL")
+
+#QDRANT_URL = "http://localhost:6333"
 
 
 
@@ -44,7 +48,7 @@ QDRANT_URL = "http://localhost:6333"
 
 # Ollama
 ollama_client = ollama.Client(
-    host="http://localhost:11434"
+    host=OLLAMA_URL
 )
 
 # Qdrant
@@ -130,6 +134,13 @@ def read_and_chunk_pdf(document_path):
     # ============================================
     # CONVERT PDF USING DOCLING
     # ============================================
+    pdf_count = len(list(Path(document_path).glob("*.pdf")))
+    if pdf_count == 0:
+        print(f"\n\nNo PDF files found in {document_path}. Exiting.")
+        exit(1)
+    else:
+        print(f"\n\nFound {pdf_count} PDF files in {document_path}.")
+
     for pdf_file in Path(document_path).glob("*.pdf"):
 
         print(f"Reading {pdf_file}...")

@@ -7,3 +7,4 @@ snapshots/
 *.json
 xxx*.md
 qdrant_backups/
+Archive/

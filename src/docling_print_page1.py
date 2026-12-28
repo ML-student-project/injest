@@ -31,7 +31,7 @@ def print_section_headers(pdf_file):
         if isinstance(item, SectionHeaderItem):
             prov = getattr(item, "prov", [])
             if prov and prov[0].page_no == 1:
-                print(f"L{item.level} {item.text}")
+                print(f"Doc title: {item.text}")
 
                 prefix = "" 
 
@@ -53,15 +53,15 @@ def print_section_headers(pdf_file):
                     for i, controller_name in enumerate(x):
                         controller_name = controller_name.strip()
                         if i == 0:
-                            print(f"L{item.level} {controller_name} {suffix}")
+                            print(f"\tFamily: {controller_name} {suffix}")
                         else:
                             if prefix == "":
-                                print(f"L{item.level} {controller_name} {suffix}")
+                                print(f"\tFamily: {controller_name} {suffix}")
                             else:
-                                print(f"L{item.level} {prefix} {controller_name} {suffix}")
+                                print(f"\tFamily: {prefix} {controller_name} {suffix}")
                 else:
                     name = item.text.strip()
-                    print(f"L{item.level} {name}")
+                    print(f"\tFamily: {name}")
 
 
 

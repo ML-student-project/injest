@@ -310,8 +310,11 @@ def process_batch(batch, start_index):
                 # Document content
                 "text": text,
 
+                # controller family
+                "controller_family": PDF_FILE.name.split('-')[0],    # Extract controller family from PDF file name. String before dash.
+                
                 # Document source
-                "source": PDF_FILE,
+                "source": PDF_FILE.name,
 
                 # Chunk information
                 "chunk_index": start_index + i,

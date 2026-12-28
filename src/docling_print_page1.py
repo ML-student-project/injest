@@ -25,7 +25,8 @@ def print_section_headers(pdf_file):
     print(f"pdf file: {pdf_file.name}")
     result = converter.convert(pdf_file, page_range=(1, 1))
    # print(result.document.export_to_markdown())
-
+    family =[]
+    
     #--------------------------------------------
     for item in result.document.texts:
         if isinstance(item, SectionHeaderItem):
@@ -53,18 +54,30 @@ def print_section_headers(pdf_file):
                     for i, controller_name in enumerate(x):
                         controller_name = controller_name.strip()
                         if i == 0:
-                            print(f"\tFamily: {controller_name} {suffix}")
+                            my_string = f"{controller_name} {suffix}"
+                            print(my_string)
+                            family.append(my_string)
                         else:
                             if prefix == "":
-                                print(f"\tFamily: {controller_name} {suffix}")
+                                my_string = f"{controller_name} {suffix}"
+                                print(my_string)
+                                family.append(my_string)
                             else:
-                                print(f"\tFamily: {prefix} {controller_name} {suffix}")
+                                my_string = f"{prefix} {controller_name} {suffix}"
+                                print(my_string)
+                                family.append(my_string)
                 else:
                     name = item.text.strip()
-                    print(f"\tFamily: {name}")
+                    my_string = f"{name}"
+                    print(my_string)
+                    family.append(my_string)
 
-
-
+    return family
 
 for pdf_file in Path("./data").glob("*.pdf"):
-    print_section_headers(pdf_file)
+    family = print_section_headers(pdf_file)
+
+    print(f"Family for {pdf_file.name}:")
+
+    for controller_name in family:
+        print(f"\t family: {controller_name}")

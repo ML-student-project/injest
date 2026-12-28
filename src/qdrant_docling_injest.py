@@ -174,13 +174,13 @@ def read_and_chunk_pdf(document_path):
         print("Creating document chunks...")
 
         # 1. Load the tokenizer and override its 512 limit to match EmbeddingGemma's 2048 context window
-        hf_tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2")
-        hf_tokenizer.model_max_length = 2048 
+        hf_tokenizer = AutoTokenizer.from_pretrained("google/embeddinggemma-2")
+       # hf_tokenizer.model_max_length = 2048 
        # hf_tokenizer.model_max_length = 8000 
 
         tokenizer = HuggingFaceTokenizer(
             tokenizer=hf_tokenizer,
-            max_tokens=400,  # Adjust chunk size to your preference (up to 2048)
+            max_tokens=DENSE_SIZE,  # Adjust chunk size to your preference (up to 2048)
         )
         chunker = HybridChunker(tokenizer=tokenizer)
 

@@ -19,9 +19,9 @@ OLLAMA_URL=http://localhost:11434
 
 When running in docker compose. The above variables are correctly coded in the yaml file.
 
-## Calls other containers
+## Container Dependencies
 - Qdrant - database container to store embeddings.
-- Ollama - calls embedding model.
+- Ollama - embedding model.
 
 ## Useful File Locations
 - `/app/data` — Contains pdf files to injest.

@@ -170,7 +170,7 @@ def read_and_chunk_pdf(document_path):
 
         result = converter.convert(pdf_file)
 
-        print(f"result: {result}")
+        #print(f"result: {result}")
         #KT count table counts
         table_count = len(result.document.tables)
         print(f"Number of tables found: {table_count}")
@@ -332,7 +332,7 @@ def process_batch(batch, start_index):
                 "text": text,
 
                 # controller family
-                "controller_family": PDF_FILE.name.split('-')[0],    # Extract controller family from PDF file name. String before dash.
+                "controller_family": "",
                 
                 # Document source
                 "source": PDF_FILE.name,

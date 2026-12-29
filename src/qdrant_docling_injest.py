@@ -1,4 +1,6 @@
 
+from email.mime import text
+
 import ollama
 
 from docling.document_converter import DocumentConverter, PdfFormatOption
@@ -10,6 +12,7 @@ from docling.datamodel.pipeline_options import PdfPipelineOptions
 
 from docling.datamodel.base_models import InputFormat
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from torch import chunk
 from transformers import AutoTokenizer
 
 from uuid import uuid4
@@ -24,6 +27,7 @@ opts = PdfPipelineOptions()
 opts.do_ocr = False  # skip OCR entirely
 opts.generate_page_images = False
 opts.generate_picture_images = False
+#opts.table_structure_options.do_cell_matching = False   
 
 DOC_PATH="./data"
 
@@ -98,6 +102,10 @@ def gen_embeddings(chunks):
 
     total_inserted = 0
 
+    print("--Length of chunks is:", len(chunks))    #KT
+
+ 
+
     for start in range(0, len(chunks), BATCH_SIZE):
 
         batch = chunks[start:start + BATCH_SIZE]
@@ -161,6 +169,11 @@ def read_and_chunk_pdf(document_path):
         )
 
         result = converter.convert(pdf_file)
+
+        print(f"result: {result}")
+        #KT count table counts
+        table_count = len(result.document.tables)
+        print(f"Number of tables found: {table_count}")
 
         doc = result.document
 
@@ -249,12 +262,16 @@ def process_batch(batch, start_index):
     ]
 
     if not valid_chunks:
+        print("No valid chunks to process.")
         return 0
 
     texts = [
         chunk.text
         for chunk in valid_chunks
     ]
+
+    for i, my_text in enumerate(texts):
+        print(f"Processing text {i}: {my_text}")
 
     # ----------------------------------------
     # Generate DENSE embeddings using Ollama
@@ -283,7 +300,11 @@ def process_batch(batch, start_index):
 
     for i, chunk in enumerate(valid_chunks):
 
-        text = chunk.text
+        embedded_text = chunker.contextualize(chunk=chunk)  # header-aware row text KT
+
+        #KT text = chunk.text
+        text = embedded_text
+
 
         # Extract page and section metadata
         metadata = extract_chunk_metadata(chunk)
@@ -321,7 +342,7 @@ def process_batch(batch, start_index):
 
                 # Page information
                 "page_number": metadata["page_number"],
-                "page_numbers": metadata["page_numbers"],
+                "page_numbers": metadata["page_numbers"],   # .iloc[-1]  to get last value.
 
                 # Section information
                 "section": metadata["section"]

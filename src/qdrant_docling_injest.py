@@ -270,8 +270,8 @@ def process_batch(batch, start_index):
         for chunk in valid_chunks
     ]
 
-    for i, my_text in enumerate(texts):
-        print(f"Processing text {i}: {my_text}")
+    #for i, my_text in enumerate(texts):
+    #    print(f"Processing text {i}: {my_text}")
 
     # ----------------------------------------
     # Generate DENSE embeddings using Ollama
@@ -300,10 +300,10 @@ def process_batch(batch, start_index):
 
     for i, chunk in enumerate(valid_chunks):
 
-        embedded_text = chunker.contextualize(chunk=chunk)  # header-aware row text KT
+        #embedded_text = chunker.contextualize(chunk=chunk)  # header-aware row text KT
 
-        #KT text = chunk.text
-        text = embedded_text
+        text = chunk.text
+        #text = embedded_text
 
 
         # Extract page and section metadata

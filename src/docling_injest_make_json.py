@@ -27,46 +27,8 @@ opts = PdfPipelineOptions()
 opts.do_ocr = False  # skip OCR entirely
 opts.generate_page_images = False
 opts.generate_picture_images = False
-#opts.table_structure_options.do_cell_matching = False   
 
 DOC_PATH="./data"
-
-COLLECTION_NAME = None
-
-OLLAMA_MODEL = "embeddinggemma-2"
-
-DENSE_SIZE = 768
-
-BATCH_SIZE = 32
-
-QDRANT_URL = os.getenv("QDRANT_URL")
-OLLAMA_URL = os.getenv("OLLAMA_URL")
-
-#QDRANT_URL = "http://localhost:6333"
-
-
-
-# ============================================
-# INITIALIZE CLIENTS
-# ============================================
-
-# Ollama
-ollama_client = ollama.Client(
-    host=OLLAMA_URL
-)
-
-# Qdrant
-client = QdrantClient(
-    url=QDRANT_URL
-)
-
-# Qdrant BM25 sparse embedding model
-sparse_model = SparseTextEmbedding(
-    model_name="Qdrant/bm25"
-)
-
-
-
 
 
 def read_and_chunk_pdf(document_path):
